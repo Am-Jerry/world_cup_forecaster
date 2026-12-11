@@ -158,9 +158,23 @@ def build_full_bracket() -> dict:
 
     # --- Final ---
     sf_winners = [m["winner"] for m in sf_matches]
-    final_matches = [{
-        "t1": sf_winners[0], "t2": sf_winners[1], "score": None, "winner": None, "status": "UPCOMING",
-    }]
+    t1_final, t2_final = sf_winners[0], sf_winners[1]
+    if t1_final and t2_final:
+        result = _match_winner(df, "Final", t1_final, t2_final)
+        if result:
+            final_matches = [{
+                "t1": t1_final, "t2": t2_final, "score": result["score"],
+                "winner": result["winner"], "status": "FT",
+            }]
+        else:
+            final_matches = [{
+                "t1": t1_final, "t2": t2_final, "score": None, "winner": None, "status": "UPCOMING",
+            }]
+    else:
+        # Semifinals not yet fully resolved — Final participants unknown.
+        final_matches = [{
+            "t1": t1_final, "t2": t2_final, "score": None, "winner": None, "status": "UPCOMING",
+        }]
 
     return {
         "R32": r32_matches, "R16": r16_matches, "QF": qf_matches,
