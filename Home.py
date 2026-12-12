@@ -14,6 +14,16 @@ import streamlit as st
 from src.theme import inject_css, load_results, flag, COLORS, render_bottom_nav, render_footer
 from src.bracket_data import build_full_bracket
 
+
+def flat(html: str) -> str:
+    """
+    Strip indentation and drop blank lines before handing HTML to st.markdown.
+    Streamlit's markdown parser ends an HTML block at the first blank line,
+    and treats any 4-space-indented text after it as a code block - which is
+    how the Argentina side of the Final card turned into raw visible markup.
+    """
+    return "\n".join(line.strip() for line in html.splitlines() if line.strip())
+
 st.set_page_config(
     page_title="WC26 Forecaster",
     page_icon="🏆",
@@ -53,7 +63,7 @@ s1, s2 = score if score else ("–", "–")
 
 st.markdown("#### The Final — July 19, MetLife Stadium")
 st.markdown(
-    f"""
+    flat(f"""
     <div class="wc-card">
         <div class="wc-muted" style="font-size:11px; font-weight:700; letter-spacing:1.5px;
              text-transform:uppercase; margin-bottom:16px;">
@@ -82,7 +92,7 @@ st.markdown(
             </div>
         </div>
     </div>
-    """,
+    """),
     unsafe_allow_html=True,
 )
 st.markdown("<br>", unsafe_allow_html=True)
@@ -101,13 +111,13 @@ stats = [
 for col, (val, label) in zip(cols, stats):
     with col:
         st.markdown(
-            f"""
+            flat(f"""
             <div class="wc-card" style="text-align:center; padding:20px 12px;">
                 <div style="font-size:28px; font-weight:800; color:{COLORS['gold']};">{val}</div>
                 <div class="wc-muted" style="font-size:11px; text-transform:uppercase;
                      letter-spacing:1px; margin-top:4px;">{label}</div>
             </div>
-            """,
+            """),
             unsafe_allow_html=True,
         )
 
